@@ -1,0 +1,108 @@
+===
+ELF section name with hyphens
+===
+section .note.GNU-stack noalloc noexec nowrite progbits
+segment .gnu.linkonce.d.my-data
+[section .note.GNU-stack]
+	dd end-start
+---
+
+(source_file
+  (assembl_directive_sections
+    (word)
+    (assembl_directive_sections_properties))
+  (assembl_directive_sections
+    (word))
+  (assembl_directive_primitive_sections)
+  (assembl_directive_primitive_sections
+    (word))
+  (assembl_directive_primitive_sections)
+  (source_line
+    (instruction
+      (pseudo_instruction_dx
+        (binary_expression
+          (word)
+          (word))))))
+
+===
+context-local and macro-local define names
+===
+%push main
+%define %$slot qword [rbp - 8]
+%define %$$outer 1
+%xdefine %%tmp(a) a
+mov %$slot, rax
+%undef %$slot
+%pop
+---
+
+(source_file
+  (preproc_push
+    (word))
+  (preproc_def
+    (word)
+    (preproc_arg))
+  (preproc_def
+    (word)
+    (preproc_arg))
+  (preproc_function_def
+    (word)
+    (preproc_function_def_parameters
+      (word))
+    (preproc_arg))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (preproc_expression))
+          (operand
+            (register))))))
+  (preproc_undef
+    (word))
+  (preproc_pop))
+
+===
+endm closes a multiline macro
+===
+%macro zero 1
+	xor %1, %1
+%endm
+%imacro nothing 0
+%ENDM
+---
+
+(source_file
+  (preproc_multiline_macro
+    (word)
+    (preproc_multiline_macro_arg_spec)
+    (body
+      (source_line
+        (instruction
+          (actual_instruction
+            (word)
+            (operands
+              (operand
+                (preproc_expression))
+              (operand
+                (preproc_expression))))))))
+  (preproc_multiline_macro
+    (word)
+    (preproc_multiline_macro_arg_spec)))
+
+===
+empty bodies of rep and if blocks
+===
+%rep 2
+%endrep
+%ifdef DEBUG
+%else
+%endif
+---
+
+(source_file
+  (preproc_rep_loop
+    (number_literal))
+  (preproc_if
+    (word)))

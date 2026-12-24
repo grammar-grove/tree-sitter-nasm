@@ -1,4 +1,5 @@
 {
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
   "name": "nasm",
   "rules": {
     "source_file": {
@@ -643,6 +644,28 @@
         }
       ]
     },
+    "_macro_name": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "word"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_local_name"
+          },
+          "named": true,
+          "value": "word"
+        }
+      ]
+    },
+    "_local_name": {
+      "type": "PATTERN",
+      "value": "%(\\$+|%)[A-Za-z._?][A-Za-z0-9_$#@~.?]*"
+    },
     "preproc_def": {
       "type": "SEQ",
       "members": [
@@ -704,7 +727,7 @@
           "name": "name",
           "content": {
             "type": "SYMBOL",
-            "name": "word"
+            "name": "_macro_name"
           }
         },
         {
@@ -727,7 +750,7 @@
                     "type": "ALIAS",
                     "content": {
                       "type": "PATTERN",
-                      "value": "(\\\\\\r?\\n|[^;\\n])*"
+                      "value": "(\\\\\\r?\\n|[^;\\r\\n])*"
                     },
                     "named": true,
                     "value": "preproc_arg"
@@ -863,7 +886,7 @@
           "name": "name",
           "content": {
             "type": "SYMBOL",
-            "name": "word"
+            "name": "_macro_name"
           }
         },
         {
@@ -881,7 +904,7 @@
             "type": "ALIAS",
             "content": {
               "type": "PATTERN",
-              "value": "(\\\\\\r?\\n|[^;\\n])*"
+              "value": "(\\\\\\r?\\n|[^;\\r\\n])*"
             },
             "named": true,
             "value": "preproc_arg"
@@ -910,7 +933,7 @@
           "name": "name",
           "content": {
             "type": "SYMBOL",
-            "name": "word"
+            "name": "_macro_name"
           }
         }
       ]
@@ -1027,16 +1050,33 @@
           "value": "\\r?\\n"
         },
         {
-          "type": "FIELD",
-          "name": "body",
-          "content": {
-            "type": "SYMBOL",
-            "name": "body"
-          }
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "body",
+              "content": {
+                "type": "SYMBOL",
+                "name": "body"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
-          "type": "PATTERN",
-          "value": "%[eE][nN][dD][mM][aA][cC][rR][oO]"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "%[eE][nN][dD][mM][aA][cC][rR][oO]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "%[eE][nN][dD][mM]"
+            }
+          ]
         }
       ]
     },
@@ -1182,12 +1222,20 @@
           "value": "\\r?\\n"
         },
         {
-          "type": "FIELD",
-          "name": "consequence",
-          "content": {
-            "type": "SYMBOL",
-            "name": "body"
-          }
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "consequence",
+              "content": {
+                "type": "SYMBOL",
+                "name": "body"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "REPEAT",
@@ -1311,12 +1359,20 @@
                   "value": "\\r?\\n"
                 },
                 {
-                  "type": "FIELD",
-                  "name": "consequence",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "body"
-                  }
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "consequence",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "body"
+                      }
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 }
               ]
             }
@@ -1340,12 +1396,20 @@
                     "value": "\\r?\\n"
                   },
                   {
-                    "type": "FIELD",
-                    "name": "consequence",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "body"
-                    }
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "FIELD",
+                        "name": "consequence",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "body"
+                        }
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
                   }
                 ]
               }
@@ -1394,12 +1458,20 @@
           "value": "\\r?\\n"
         },
         {
-          "type": "FIELD",
-          "name": "body",
-          "content": {
-            "type": "SYMBOL",
-            "name": "body"
-          }
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "body",
+              "content": {
+                "type": "SYMBOL",
+                "name": "body"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "PATTERN",
@@ -2435,8 +2507,13 @@
           "type": "FIELD",
           "name": "name",
           "content": {
-            "type": "SYMBOL",
-            "name": "word"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_section_name"
+            },
+            "named": true,
+            "value": "word"
           }
         },
         {
@@ -2456,6 +2533,17 @@
           ]
         }
       ]
+    },
+    "_section_name": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": -5,
+        "content": {
+          "type": "PATTERN",
+          "value": "\\$?[A-Za-z._?][A-Za-z0-9_$#@~.?-]*"
+        }
+      }
     },
     "assembl_directive_absolute": {
       "type": "SEQ",
@@ -2992,33 +3080,37 @@
       ]
     },
     "actual_instruction": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "instruction",
-          "content": {
-            "type": "SYMBOL",
-            "name": "word"
-          }
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "FIELD",
-              "name": "operands",
-              "content": {
-                "type": "SYMBOL",
-                "name": "operands"
-              }
-            },
-            {
-              "type": "BLANK"
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "instruction",
+            "content": {
+              "type": "SYMBOL",
+              "name": "word"
             }
-          ]
-        }
-      ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "operands",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "operands"
+                }
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
     },
     "_pseudo_instruction": {
       "type": "CHOICE",
@@ -6278,6 +6370,6 @@
   "precedences": [],
   "externals": [],
   "inline": [],
-  "supertypes": []
+  "supertypes": [],
+  "reserved": {}
 }
-

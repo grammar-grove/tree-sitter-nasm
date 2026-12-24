@@ -2277,7 +2277,7 @@
       },
       "consequence": {
         "multiple": true,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "body",
@@ -2351,7 +2351,7 @@
     "fields": {
       "body": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "body",
@@ -2577,7 +2577,7 @@
     "fields": {
       "body": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "body",
@@ -3486,6 +3486,7 @@
   {
     "type": "source_file",
     "named": true,
+    "root": true,
     "fields": {
       "filename": {
         "multiple": true,
@@ -4120,7 +4121,8 @@
   },
   {
     "type": "comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "cpu_instruction_set",

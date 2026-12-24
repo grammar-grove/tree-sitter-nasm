@@ -1,0 +1,3 @@
+Parts of test/corpus/ are examples taken from the NASM documentation and source comments
+(https://github.com/netwide-assembler/nasm), Copyright 1996-2025 the NASM Authors, under the
+BSD 2-Clause license in LICENSE-BSD-2-Clause. Everything else is under the MIT license in LICENSE.

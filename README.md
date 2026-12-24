@@ -1,25 +1,37 @@
 # tree-sitter-nasm
 
-NASM grammars with [tree-sitter](https://github.com/tree-sitter/tree-sitter).
+[![CI](https://github.com/grammar-grove/tree-sitter-nasm/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-nasm/actions/workflows/ci.yml)
 
-References
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for NASM, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-* [NASM - The Netwide Assembler](https://www.nasm.us/xdoc/2.15/html/nasmdoc0.html)
-* [official NASM git repository](https://github.com/netwide-assembler/nasm)
+## Origin
 
----
+Forked from [naclsn/tree-sitter-nasm](https://github.com/naclsn/tree-sitter-nasm) with its history. Upstream changes are
+merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-## Notes/Remarks
+## Use
 
-* an expression is an expression (e.g. no "critical expressions")
-* macro reserved token are always allowed (e.g. `%0`) same with `$` and `$$`
-* handling of e.g. struc and align standard macros (even though they are just macros)
-* things like `j%-1` will fail (maybe `(instruction j (operand %+1))` or whatever)
-* the fact that `':'` is optional after a label makes it inherently ambigus:
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
+
+## Develop
+
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
-_start:
-	word1	word2
-	; 'word1' may be a macro or the label and
-	; 'word2' the instruction or an operand
-```
-Here opts for `'word1'` as an instruction (and thus `'word2'` as its first operand).
+
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
+
+## License
+
+[MIT](LICENSE), with the upstream authors' copyright retained. Test inputs taken from the NASM documentation
+stay under [BSD-2-Clause](LICENSE-BSD-2-Clause); see [NOTICE](NOTICE).
