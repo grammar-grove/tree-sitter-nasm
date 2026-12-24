@@ -6,6 +6,7 @@ header guard
 ; ...
 %endif ;__SOME_INC__
 ---
+
 (source_file
   (preproc_if
     (word)
@@ -14,6 +15,7 @@ header guard
         (word))
       (comment)))
   (comment))
+
 ===
 x86_64 sys_write
 ===
@@ -25,6 +27,7 @@ x86_64 sys_write
 	syscall
 %endmacro
 ---
+
 (source_file
   (preproc_multiline_macro
     (word)
@@ -71,3 +74,161 @@ x86_64 sys_write
         (instruction
           (actual_instruction
             (word)))))))
+
+===
+assignments, comparisons and empty definitions
+===
+%assign K 1024
+%define GUARD
+%xdefine MODE
+%ifidn __OUTPUT_FORMAT__, win64
+ret
+%elifidn a, b
+%endif
+
+---
+
+(source_file
+  (preproc_def
+    (word)
+    (preproc_arg))
+  (preproc_def
+    (word))
+  (preproc_def
+    (word))
+  (preproc_if
+    (word)
+    (word)
+    (body
+      (source_line
+        (instruction
+          (actual_instruction
+            (word)))))
+    (word)
+    (word)))
+
+===
+macro parameters as names and mnemonics
+===
+%macro emit 2
+%1:
+_%1_done:
+	%2 rax, 1
+global %1
+%%size equ 4
+%endmacro
+
+---
+
+(source_file
+  (preproc_multiline_macro
+    (word)
+    (preproc_multiline_macro_arg_spec)
+    (body
+      (source_line
+        (label
+          (preproc_expression)))
+      (source_line
+        (label
+          (word)))
+      (source_line
+        (instruction
+          (actual_instruction
+            (preproc_expression)
+            (operands
+              (operand
+                (register))
+              (operand
+                (number_literal))))))
+      (assembl_directive_symbols
+        (preproc_expression))
+      (source_line
+        (label
+          (preproc_expression))
+        (instruction
+          (pseudo_instruction_equ_command
+            (number_literal)))))))
+
+===
+operand decorators, size prefixes and trailing commas
+===
+vmovdqu8 zmm1{k1}{z}, [rax]
+mov rax, strict 4
+jmp short .next
+call qword far [rax]
+mov al, [qword 0x10]
+dw 1, 2,
+global sum_ %+ ARCH
+% error "no"
+%use smartalign
+%unimacro pad 1
+
+---
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register)
+            (operand_decorator)
+            (operand_decorator))
+          (operand
+            (effective_address
+              (register)))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (operand_prefix)
+            (number_literal))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (operand_prefix)
+            (word))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (operand_prefix
+              (size_hint))
+            (effective_address
+              (register)))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (effective_address
+              (number_literal)))))))
+  (source_line
+    (instruction
+      (pseudo_instruction_dx
+        (number_literal)
+        (number_literal))))
+  (assembl_directive_symbols
+    (binary_expression
+      (word)
+      (word)))
+  (preproc_reporting
+    (string_literal))
+  (preproc_use
+    (word))
+  (preproc_multiline_unmacro
+    (word)
+    (preproc_multiline_macro_arg_spec)))

@@ -14,7 +14,7 @@
     }
   ],
   "metadata": {
-    "version": "0.3.1",
+    "version": "0.4.0",
     "license": "BSD-2-Clause AND MIT",
     "description": "NASM grammar for tree-sitter",
     "authors": [

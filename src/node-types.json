@@ -8,6 +8,10 @@
         "required": true,
         "types": [
           {
+            "type": "preproc_expression",
+            "named": true
+          },
+          {
             "type": "word",
             "named": true
           }
@@ -575,6 +579,10 @@
         "required": true,
         "types": [
           {
+            "type": "string_literal",
+            "named": true
+          },
+          {
             "type": "word",
             "named": true
           }
@@ -627,6 +635,14 @@
         "required": true,
         "types": [
           {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "preproc_expression",
+            "named": true
+          },
+          {
             "type": "word",
             "named": true
           }
@@ -657,6 +673,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "string_literal",
+            "named": true
+          },
           {
             "type": "word",
             "named": true
@@ -780,6 +800,14 @@
         "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "preproc_expression",
+            "named": true
+          },
           {
             "type": "word",
             "named": true
@@ -1780,6 +1808,10 @@
             "named": false
           },
           {
+            "type": "preproc_expression",
+            "named": true
+          },
+          {
             "type": "word",
             "named": true
           }
@@ -1830,6 +1862,10 @@
         },
         {
           "type": "number_literal",
+          "named": true
+        },
+        {
+          "type": "operand_decorator",
           "named": true
         },
         {
@@ -2206,6 +2242,76 @@
     "type": "preproc_if",
     "named": true,
     "fields": {
+      "alternative": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": ",",
+            "named": false
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "call_syntax_expression",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
+            "named": true
+          },
+          {
+            "type": "float_literal",
+            "named": true
+          },
+          {
+            "type": "grouped_expression",
+            "named": true
+          },
+          {
+            "type": "line_here_token",
+            "named": true
+          },
+          {
+            "type": "number_literal",
+            "named": true
+          },
+          {
+            "type": "packed_bcd_literal",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "preproc_expression",
+            "named": true
+          },
+          {
+            "type": "register",
+            "named": true
+          },
+          {
+            "type": "section_here_token",
+            "named": true
+          },
+          {
+            "type": "string_literal",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "word",
+            "named": true
+          }
+        ]
+      },
       "condition": {
         "multiple": true,
         "required": true,
@@ -2784,6 +2890,10 @@
         "types": [
           {
             "type": "string_literal",
+            "named": true
+          },
+          {
+            "type": "word",
             "named": true
           }
         ]
@@ -3914,10 +4024,6 @@
     "fields": {}
   },
   {
-    "type": "\n",
-    "named": false
-  },
-  {
     "type": "!",
     "named": false
   },
@@ -4096,6 +4202,10 @@
   },
   {
     "type": "line_here_token",
+    "named": true
+  },
+  {
+    "type": "operand_decorator",
     "named": true
   },
   {

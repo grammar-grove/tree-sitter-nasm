@@ -16,6 +16,20 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Known limitations
+
+The preprocessor is not run, so both branches of `%if` are read and macro bodies are parsed as written. These still
+give errors:
+
+- Macro arguments that are not expressions, such as `{ mov eax, 1 }`, `:` or `{dfv=of}`, and `global %1:%2 %3`.
+- Preprocessor functions (`%map`, `%str`, `%num`, `%limit`, `%eval`) and `%+` pasting outside `global` and `extern`
+  names; `%$name` pasted into a label.
+- `%define` parameters with modifiers (`x+`, `=a/u`), `%pragma` without arguments, `%require`, `%ifndefalias` and
+  multiline macros with defaults after a `0` argument count.
+- Rarely used forms: `__utf16__ "..."` without parentheses, `[dollarhex off]`, `{pt}` before an instruction, `group`,
+  MASM `dword ptr`, a `section` with `use32 FLAT class=...` attributes and `[,index*scale]` addresses.
+- A label named like an instruction keyword, such as `do:`.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:
