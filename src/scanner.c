@@ -49,13 +49,61 @@ static bool scan_machine_code(TSLexer *lexer) {
     return true;
 }
 
+// Consumes a byte and tells whether it is spelled like the `db` or `dd` of a NASM data line.
+static bool scan_data_byte(TSLexer *lexer, bool *data_word) {
+    int32_t first = lexer->lookahead | 0x20;
+    if (!is_hex(lexer->lookahead)) {
+        return false;
+    }
+    advance(lexer);
+    int32_t second = lexer->lookahead | 0x20;
+    if (!is_hex(lexer->lookahead)) {
+        return false;
+    }
+    advance(lexer);
+    *data_word = first == 'd' && (second == 'b' || second == 'd');
+    return is_blank(lexer->lookahead) || is_end(lexer);
+}
+
+// Whether a column that starts with `db` or `dd` is bytes and not data: the pairs are one space apart, and a tab leads
+// to an instruction or, on a continuation line, the line ends after at least three of them.
+static bool data_column_follows(TSLexer *lexer) {
+    int count = 1;
+    while (lexer->lookahead == ' ') {
+        advance(lexer);
+        if (!scan_byte(lexer)) {
+            break;
+        }
+        count++;
+    }
+    if (count < 2) {
+        return false;
+    }
+    bool tab = false;
+    while (is_blank(lexer->lookahead)) {
+        tab = tab || lexer->lookahead == '\t';
+        advance(lexer);
+    }
+    if (is_end(lexer)) {
+        return count > 2;
+    }
+    return tab && lexer->lookahead != ';';
+}
+
 // After an address that starts with a letter, such as `add:`, only a bytes column tells it from a label: that column
 // is followed by a tab or by at least two spaces.
 static bool bytes_column_follows(TSLexer *lexer) {
     while (is_blank(lexer->lookahead)) {
         advance(lexer);
     }
-    while (scan_byte(lexer)) {
+    bool data_word = false;
+    if (!scan_data_byte(lexer, &data_word)) {
+        return false;
+    }
+    if (data_word) {
+        return data_column_follows(lexer);
+    }
+    do {
         if (is_end(lexer) || lexer->lookahead == '\t') {
             return true;
         }
@@ -63,20 +111,27 @@ static bool bytes_column_follows(TSLexer *lexer) {
         if (is_blank(lexer->lookahead) || is_end(lexer)) {
             return true;
         }
-    }
+    } while (scan_byte(lexer));
     return false;
 }
 
-// Whether the rest of the line, from a `<`, ends with `>` before any comment.
+// A symbol annotation is looked for this far, which keeps a long line of comparisons linear.
+#define MAX_ANNOTATION 4096
+
+// Whether the rest of the line, from a `<`, ends with `>` before any comment. A symbol starts against its `<`.
 static bool annotation_follows(TSLexer *lexer) {
+    advance(lexer);
+    if (is_blank(lexer->lookahead) || lexer->lookahead == '=' || lexer->lookahead == '>') {
+        return false;
+    }
     int32_t last = 0;
-    while (!is_end(lexer) && lexer->lookahead != ';' && lexer->lookahead != '#') {
+    for (int i = 0; i < MAX_ANNOTATION && !is_end(lexer) && lexer->lookahead != ';' && lexer->lookahead != '#'; i++) {
         if (!is_blank(lexer->lookahead)) {
             last = lexer->lookahead;
         }
         advance(lexer);
     }
-    return last == '>';
+    return last == '>' && (is_end(lexer) || lexer->lookahead == ';' || lexer->lookahead == '#');
 }
 
 static bool is_name_start(int32_t c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; }
@@ -91,6 +146,23 @@ static bool is_keyword(const char *name) {
                                            "zmmword", "zword"};
     for (size_t i = 0; i < sizeof(keywords) / sizeof(keywords[0]); i++) {
         if (strcmp(name, keywords[i]) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Uppercase mnemonics that take a memory operand, so that `start MOV [bx], al` stays a label and its instruction.
+static bool is_mnemonic(const char *name) {
+    static const char *const mnemonics[] = {
+        "adc",    "add",   "and",   "bt",     "btc",    "btr",    "bts",    "call",   "cmp",   "dec",  "div",
+        "fild",   "fist",  "fistp", "fld",    "fst",    "fstp",   "idiv",   "imul",   "inc",   "jmp",  "lea",
+        "lgdt",   "lidt",  "mov",   "movaps", "movd",   "movdqa", "movdqu", "movq",   "movsx", "movups",
+        "movsxd", "movzx", "mul",   "neg",    "not",    "or",     "pop",    "push",   "rcl",   "rcr",  "rol",
+        "ror",    "sal",   "sar",   "sbb",    "sgdt",   "shl",    "shr",    "sidt",   "sub",   "test", "xadd",
+        "xchg",   "xor"};
+    for (size_t i = 0; i < sizeof(mnemonics) / sizeof(mnemonics[0]); i++) {
+        if (strcmp(name, mnemonics[i]) == 0) {
             return true;
         }
     }
@@ -133,7 +205,8 @@ static bool scan_name(TSLexer *lexer, const bool *valid_symbols) {
     }
     if (valid_symbols[SIZE_MACRO] && lexer->lookahead == '[') {
         lexer->result_symbol = SIZE_MACRO;
-        return !(short_name && is_keyword(lower)) && (capital || (short_name && strcmp(lower, "pixel") == 0));
+        return !(short_name && (is_keyword(lower) || is_mnemonic(lower))) &&
+               (capital || (short_name && strcmp(lower, "pixel") == 0));
     }
     if (valid_symbols[CODE_ADDRESS] && hex && lexer->lookahead == '<') {
         lexer->result_symbol = CODE_ADDRESS;

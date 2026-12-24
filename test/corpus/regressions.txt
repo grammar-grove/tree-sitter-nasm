@@ -1,0 +1,210 @@
+================================================================================
+data labels spelled in hexadecimal
+================================================================================
+a: db 10
+a: dd 12  ; x
+a:  db  0
+a:	db	10
+cafe:    db  "x", 0
+add:	dd	0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (number_literal))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (number_literal))))
+  (comment)
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (number_literal))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (number_literal))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (string_literal)
+        (number_literal))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (number_literal)))))
+
+================================================================================
+listing lines that start with db or dd
+================================================================================
+  dd:	db 2c 24             	fld    TBYTE PTR [rsp]
+  a:	dd 00 00 
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (operand_prefix
+                (size_hint))
+              (effective_address
+                (register))))))))
+  (listing_line
+    (listing_address)
+    (machine_code)))
+
+================================================================================
+a string that mentions a file format
+================================================================================
+msg: db "Error: file format bad", 0
+    db 'x: file format y'
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (string_literal)
+        (number_literal))))
+  (source_line
+    (instruction
+      (pseudo_instruction_dx
+        (string_literal)))))
+
+================================================================================
+uppercase mnemonics after a label without a colon
+================================================================================
+start MOV [bx], al
+loop1	INC [bx]
+next JMP [table]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (effective_address
+              (register)))
+          (operand
+            (register))))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (effective_address
+              (register)))))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (effective_address
+              (word))))))))
+
+================================================================================
+labels named like newer directives and prefixes
+================================================================================
+import: ret
+uppercase: ret
+rex: ret
+data16: ret
+data32: ret
+addr32: ret
+notrack: ret
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)))))
+
+================================================================================
+a pragma without an argument
+================================================================================
+%pragma elf gprefix
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_pragma
+    (word)
+    (word)))

@@ -30,7 +30,9 @@ give any text a meaning, so these give errors:
 Choices the grammar makes without knowing which words are instructions:
 
 - `name [x]` is a size named by a macro, as in `XMM_DWORD [esi]`, only when the name has a capital or is `pixel`. A
-  lowercase size macro elsewhere gives an error, and in `label MOV [x], 1` the `MOV` reads as such a size.
+  lowercase size macro elsewhere gives an error, and in `label MOVNTI [x], eax` an uppercase mnemonic other than the
+  common ones reads as such a size.
+- A label named like a newer directive or prefix, such as `import` or `rex`, needs its colon.
 - A label without a colon before `times` or a mnemonic that could be its operand reads as an instruction.
 
 Not NASM: MASM and ARM assembler sources (`PROC`, `SEGMENT ... 'CODE'`, `AREA`, `@@:`), and AT&T (GAS) syntax.

@@ -790,7 +790,7 @@
     },
     "listing_header": {
       "type": "PATTERN",
-      "value": "[^ \\t\\n;#][^\\n;#]*:[ \\t]+file format [^\\r\\n]+"
+      "value": "[^ \\t\\n;#\"'`][^\\n;#\"'`]*:[ \\t]+file format [^\\r\\n;#\"'`]+"
     },
     "listing_skip": {
       "type": "STRING",
@@ -2606,7 +2606,7 @@
                                 "type": "ALIAS",
                                 "content": {
                                   "type": "PATTERN",
-                                  "value": "(\\\\\\r?\\n|.)*"
+                                  "value": "(\\\\\\r?\\n|.)+"
                                 },
                                 "named": true,
                                 "value": "string_literal"
@@ -4629,6 +4629,34 @@
                     {
                       "type": "PATTERN",
                       "value": "[wW][aA][iI][tT]"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "[iI][mM][pP][oO][rR][tT]"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "[uU][pP][pP][eE][rR][cC][aA][sS][eE]"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "[dD][aA][tT][aA]16"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "[dD][aA][tT][aA]32"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "[aA][dD][dD][rR]32"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "[nN][oO][tT][rR][aA][cC][kK]"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "[rR][eE][xX](\\.[[wW][rR][xX][bB]]+)?"
                     }
                   ]
                 },

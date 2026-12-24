@@ -91,6 +91,7 @@ const KEYWORD_LABELS = [
   ...DATA,
   ...["ABSOLUTE", "ALIGN", "AT", "BITS", "COMMON", "CPU", "DEFAULT", "EQU", "EXPORT", "FAR", "FLOAT", "GROUP"],
   ...["NEAR", "ORG", "SECTION", "SEGMENT", "SHORT", "STATIC", "STRICT", "TIMES", "WAIT"],
+  ...["IMPORT", "UPPERCASE", "DATA16", "DATA32", "ADDR32", "NOTRACK", "REX(\\.[WRXB]+)?"],
 ];
 const SIZES = ["BYTE", "WORD", "DWORD", "QWORD", "TWORD", "OWORD", "YWORD", "ZWORD"];
 
@@ -184,7 +185,8 @@ module.exports = grammar({
         ":",
       ),
     listing_section: ($) => seq("Disassembly of section ", field("name", alias(/[^:\r\n]+/, $.word)), ":"),
-    listing_header: (_) => /[^ \t\n;#][^\n;#]*:[ \t]+file format [^\r\n]+/,
+    // `a.out:     file format elf64-x86-64`. No quotes, so that a string saying the same stays data. ~keep
+    listing_header: (_) => /[^ \t\n;#"'`][^\n;#"'`]*:[ \t]+file format [^\r\n;#"'`]+/,
     listing_skip: (_) => "...",
     shell_command: (_) => token(/\$[ \t]+[^\r\n]*/),
     // The target of a branch in a disassembly: bare hexadecimal and the symbol it falls in. ~keep
@@ -387,7 +389,7 @@ module.exports = grammar({
             optional(
               seq(
                 field("directive", choice($.word, $.preproc_expression)),
-                optional(field("argument", alias(/(\\\r?\n|.)*/, $.string_literal))),
+                optional(field("argument", alias(/(\\\r?\n|.)+/, $.string_literal))),
               ),
             ),
           ),
