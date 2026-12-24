@@ -13,10 +13,8 @@ segment .gnu.linkonce.d.my-data
     (assembl_directive_sections_properties))
   (assembl_directive_sections
     (word))
-  (assembl_directive_primitive_sections)
   (assembl_directive_primitive_sections
     (word))
-  (assembl_directive_primitive_sections)
   (source_line
     (instruction
       (pseudo_instruction_dx

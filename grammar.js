@@ -1,4 +1,74 @@
 /// <reference path="node_modules/tree-sitter-cli/dsl.d.ts" />
+// The assembler directives, each the body of its user form and of its bracketed primitive form.
+const DIRECTIVES = {
+  target: ($) =>
+    choice(
+      seq(ci("BITS"), field("target", /[0-9]+/)), // '16', '32', '64'
+      ci("USE16"),
+      ci("USE32"),
+    ),
+  defaults: ($) => seq(ci("DEFAULT"), choice(...["REL", "ABS", "BND", "NOBND"].map(ci))),
+  sections: ($) =>
+    seq(
+      choice(...["SECTION", "SEGMENT"].map(ci)),
+      field("name", alias($._section_name, $.word)),
+      optional(field("properties", $.assembl_directive_sections_properties)),
+    ),
+  absolute: ($) =>
+    seq(
+      ci("ABSOLUTE"),
+      $._expression, // critical_expression
+    ),
+  symbols: ($) =>
+    seq(
+      // YYY: grouping all 4 is a bit hacky as they do not have the exact same syntax apparently (e.g. see 7.9)
+      choice(...["EXTERN", "REQUIRED", "GLOBAL", "STATIC"].map(ci)),
+      repeatSep1(
+        seq(field("name", $.word), optional(field("extension", alias(seq(":", /[^,]+/), $.symbol_extension)))),
+        ",",
+      ),
+    ),
+  common: ($) =>
+    seq(
+      ci("COMMON"),
+      field("name", $.word),
+      field("value", $._expression), // critical_expression
+      optional(field("extension", alias(seq(":", /[^,]+/), $.symbol_extension))),
+    ),
+  symbolfixes: ($) =>
+    seq(choice(...["PREFIX", "GPREFIX", "LPREFIX", "POSTFIX", "GPOSTFIX", "LPOSTFIX"].map(ci)), field("name", $.word)),
+  cpu: ($) =>
+    seq(
+      ci("CPU"),
+      field("dependency", alias(/[-0-9A-Z_a-z]+/, $.cpu_instruction_set)), // '8086', '186', '286', '386', '486', '586', 'PENTIUM', '686', 'PPRO', 'P2', 'P3', 'KATMAI', 'P4', 'WILLAMETTE', 'PRESCOTT', 'X64', 'IA64' [... 16 more]
+    ),
+  floathandling: ($) => seq(ci("FLOAT"), choice(...["DAZ", "NODAZ", "NEAR", "UP", "DOWN", "ZERO", "DEFAULT"].map(ci))),
+  org: ($) =>
+    seq(
+      ci("ORG"),
+      $._expression, // critical_expression
+    ),
+  sectalign: ($) => seq(ci("SECTALIGN"), choice(ci("ON"), ci("OFF"), /[0-9]+/)),
+  // `[WARNING]` and `[MAP]` have no user form.
+  warning: (_) =>
+    seq(
+      ci("WARNING"),
+      choice(
+        /[-*+]\w[-\w]+/, // 'all', 'bad-pragma', 'bnd', 'environment', 'float', 'float-denorm', 'float-overflow', 'float-toolong', 'float-underflow', 'hle', 'label', 'label-orphan', 'label-redef', 'label-redef-late', 'lock', 'macro', 'macro-defaults', 'macro-params', 'macro-params-legacy'
+        ci("PUSH"),
+        ci("POP"),
+      ),
+    ),
+  map: ($) =>
+    seq(
+      ci("MAP"),
+      optional(choice(...["ALL", "BRIEF", "SECTIONS", "SEGMENTS", "SYMBOLS"].map(ci))),
+      field("filename", $.word), // no, it is not quoted
+    ),
+};
+
+const USER_DIRECTIVES = Object.keys(DIRECTIVES).filter((name) => name !== "warning" && name !== "map");
+
 module.exports = grammar({
   name: "nasm",
 
@@ -211,117 +281,24 @@ module.exports = grammar({
     //#endregion preproc_directive
 
     //#region assembl_directive
-    _assembl_directive: ($) => {
-      /**
-       * the ones described in the `rules` property of the
-       * grammar are user forms
-       *
-       * primitive forms are crafted from them here
-       */
-      function _prim_from_user(rule) {
-        const baseName = (rule.name || rule.value).replace("assembl_directive_", "assembl_directive_primitive_");
-        return alias(seq("[", rule, "]"), $[baseName]);
-      }
-      const user = [
-        $.assembl_directive_target,
-        $.assembl_directive_defaults,
-        $.assembl_directive_sections,
-        $.assembl_directive_absolute,
-        $.assembl_directive_symbols, // YYY: << like EXTERN and GLOBAL, the primitive form of COMMON differs from the
-        $.assembl_directive_common, //         user-level form only in that it can take only one argument at a time >>
-        $.assembl_directive_symbolfixes,
-        $.assembl_directive_cpu,
-        $.assembl_directive_floathandling,
-        $.assembl_directive_org, // YYY: not presented as an assembler directive..? does it have a primitive form again?
-        $.assembl_directive_sectalign, // YYY: 'ON' and 'OFF' in primitive form? probably not
-      ];
-      const primitive = user.map(_prim_from_user);
-      return choice(
-        ...user,
-        ...primitive,
-        _prim_from_user(
-          alias(
-            seq(
-              // no user form for [WARNING]
-              ci("WARNING"),
-              choice(
-                /[-*+]\w[-\w]+/, // 'all', 'bad-pragma', 'bnd', 'environment', 'float', 'float-denorm', 'float-overflow', 'float-toolong', 'float-underflow', 'hle', 'label', 'label-orphan', 'label-redef', 'label-redef-late', 'lock', 'macro', 'macro-defaults', 'macro-params', 'macro-params-legacy'
-                ci("PUSH"),
-                ci("POP"),
-              ),
-            ),
-            $.assembl_directive_warning,
-          ),
-        ),
-        _prim_from_user(
-          alias(
-            seq(
-              // no user form for [MAP]
-              ci("MAP"),
-              optional(choice(...["ALL", "BRIEF", "SECTIONS", "SEGMENTS", "SYMBOLS"].map(ci))),
-              field("filename", $.word), // no, it is not quoted
-            ),
-            $.assembl_directive_map,
-          ),
-        ),
-      );
-    },
-
-    assembl_directive_target: ($) =>
+    _assembl_directive: ($) =>
       choice(
-        seq(ci("BITS"), field("target", /[0-9]+/)), // '16', '32', '64'
-        ci("USE16"),
-        ci("USE32"),
+        ...USER_DIRECTIVES.map((name) => $[`assembl_directive_${name}`]),
+        ...Object.keys(DIRECTIVES).map((name) =>
+          alias($[`_primitive_${name}`], $[`assembl_directive_primitive_${name}`]),
+        ),
       ),
-    assembl_directive_defaults: ($) => seq(ci("DEFAULT"), choice(...["REL", "ABS", "BND", "NOBND"].map(ci))),
-    assembl_directive_sections_properties: ($) => repeat1(seq(/[A-Za-z]+/, optional(seq("=", $._expression)))), // 'PROGBITS', 'NOBITS', 'ALIGN='critical_expression, 'START='critical_expression, 'VSTART='critical_expression, 'FOLLOWS='word, 'VFOLLOWS='word
-    assembl_directive_sections: ($) =>
-      seq(
-        choice(...["SECTION", "SEGMENT"].map(ci)),
-        field("name", alias($._section_name, $.word)),
-        optional(field("properties", $.assembl_directive_sections_properties)),
-      ),
+
+    ...Object.fromEntries(USER_DIRECTIVES.map((name) => [`assembl_directive_${name}`, DIRECTIVES[name]])),
+    // The primitive form is the directive in brackets, as one node.
+    ...Object.fromEntries(
+      Object.entries(DIRECTIVES).map(([name, body]) => [`_primitive_${name}`, ($) => seq("[", body($), "]")]),
+    ),
+
     // ELF section names such as `.note.GNU-stack` contain hyphens, which `word` excludes.
     _section_name: ($) => token(prec(-5, /\$?[A-Za-z._?][A-Za-z0-9_$#@~.?-]*/)),
-    assembl_directive_absolute: ($) =>
-      seq(
-        ci("ABSOLUTE"),
-        $._expression, // critical_expression
-      ),
-    assembl_directive_symbols: ($) =>
-      seq(
-        // YYY: grouping all 4 is a bit hacky as they do not have the exact same syntax apparently (e.g. see 7.9)
-        choice(...["EXTERN", "REQUIRED", "GLOBAL", "STATIC"].map(ci)),
-        repeatSep1(
-          seq(field("name", $.word), optional(field("extension", alias(seq(":", /[^,]+/), $.symbol_extension)))),
-          ",",
-        ),
-      ),
-    assembl_directive_common: ($) =>
-      seq(
-        ci("COMMON"),
-        field("name", $.word),
-        field("value", $._expression), // critical_expression
-        optional(field("extension", alias(seq(":", /[^,]+/), $.symbol_extension))),
-      ),
-    assembl_directive_symbolfixes: ($) =>
-      seq(
-        choice(...["PREFIX", "GPREFIX", "LPREFIX", "POSTFIX", "GPOSTFIX", "LPOSTFIX"].map(ci)),
-        field("name", $.word),
-      ),
-    assembl_directive_cpu: ($) =>
-      seq(
-        ci("CPU"),
-        field("dependency", alias(/[-0-9A-Z_a-z]+/, $.cpu_instruction_set)), // '8086', '186', '286', '386', '486', '586', 'PENTIUM', '686', 'PPRO', 'P2', 'P3', 'KATMAI', 'P4', 'WILLAMETTE', 'PRESCOTT', 'X64', 'IA64' [... 16 more]
-      ),
-    assembl_directive_floathandling: ($) =>
-      seq(ci("FLOAT"), choice(...["DAZ", "NODAZ", "NEAR", "UP", "DOWN", "ZERO", "DEFAULT"].map(ci))),
-    assembl_directive_org: ($) =>
-      seq(
-        ci("ORG"),
-        $._expression, // critical_expression
-      ),
-    assembl_directive_sectalign: ($) => seq(ci("SECTALIGN"), choice(ci("ON"), ci("OFF"), /[0-9]+/)),
+
+    assembl_directive_sections_properties: ($) => repeat1(seq(/[A-Za-z]+/, optional(seq("=", $._expression)))), // 'PROGBITS', 'NOBITS', 'ALIGN='critical_expression, 'START='critical_expression, 'VSTART='critical_expression, 'FOLLOWS='word, 'VFOLLOWS='word
     //#endregion assembl_directive
 
     //#region source_line

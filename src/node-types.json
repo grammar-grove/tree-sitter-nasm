@@ -215,11 +215,6 @@
     "fields": {}
   },
   {
-    "type": "assembl_directive_map",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "assembl_directive_org",
     "named": true,
     "fields": {},
@@ -296,7 +291,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "binary_expression",
@@ -377,7 +372,7 @@
       },
       "name": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "word",
@@ -387,7 +382,7 @@
       },
       "value": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "binary_expression",
@@ -459,7 +454,7 @@
     "fields": {
       "dependency": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "cpu_instruction_set",
@@ -480,12 +475,28 @@
     "fields": {}
   },
   {
+    "type": "assembl_directive_primitive_map",
+    "named": true,
+    "fields": {
+      "filename": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "word",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "assembl_directive_primitive_org",
     "named": true,
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "binary_expression",
@@ -561,7 +572,7 @@
     "fields": {
       "name": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "word",
@@ -587,7 +598,7 @@
     "fields": {
       "name": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "word",
@@ -613,7 +624,7 @@
       },
       "name": {
         "multiple": true,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "word",
@@ -625,6 +636,11 @@
   },
   {
     "type": "assembl_directive_primitive_target",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "assembl_directive_primitive_warning",
     "named": true,
     "fields": {}
   },
@@ -1036,18 +1052,7 @@
   {
     "type": "body",
     "named": true,
-    "fields": {
-      "filename": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "assembl_directive_map",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": true,
       "required": false,
@@ -1070,10 +1075,6 @@
         },
         {
           "type": "assembl_directive_floathandling",
-          "named": true
-        },
-        {
-          "type": "assembl_directive_map",
           "named": true
         },
         {
@@ -1150,10 +1151,6 @@
         },
         {
           "type": "assembl_directive_target",
-          "named": true
-        },
-        {
-          "type": "assembl_directive_warning",
           "named": true
         },
         {
@@ -3487,18 +3484,7 @@
     "type": "source_file",
     "named": true,
     "root": true,
-    "fields": {
-      "filename": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "assembl_directive_map",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": true,
       "required": false,
@@ -3521,10 +3507,6 @@
         },
         {
           "type": "assembl_directive_floathandling",
-          "named": true
-        },
-        {
-          "type": "assembl_directive_map",
           "named": true
         },
         {
@@ -3601,10 +3583,6 @@
         },
         {
           "type": "assembl_directive_target",
-          "named": true
-        },
-        {
-          "type": "assembl_directive_warning",
           "named": true
         },
         {
@@ -4106,18 +4084,6 @@
   {
     "type": "^^",
     "named": false
-  },
-  {
-    "type": "assembl_directive_primitive_map",
-    "named": true
-  },
-  {
-    "type": "assembl_directive_primitive_warning",
-    "named": true
-  },
-  {
-    "type": "assembl_directive_warning",
-    "named": true
   },
   {
     "type": "comment",

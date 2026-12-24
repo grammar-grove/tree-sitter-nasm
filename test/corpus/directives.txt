@@ -179,3 +179,22 @@ buffer: db      'hello, world'
         (instruction
           (actual_instruction
             (word)))))))
+
+===
+primitive directives are one node each
+===
+[BITS 16]
+[GLOBAL boot]
+[ORG 0x500]
+[WARNING -number-overflow]
+[MAP SYMBOLS boot.map]
+---
+(source_file
+  (assembl_directive_primitive_target)
+  (assembl_directive_primitive_symbols
+    (word))
+  (assembl_directive_primitive_org
+    (number_literal))
+  (assembl_directive_primitive_warning)
+  (assembl_directive_primitive_map
+    (word)))
