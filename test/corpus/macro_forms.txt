@@ -1,0 +1,617 @@
+================================================================================
+GNU objdump header, symbol, byte column and annotated targets
+================================================================================
+
+app:     file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000001139 <std::vector<int>::size() const>:
+    1139:	55                   	push   rbp
+    113a:	e8 f1 fe ff ff       	call   1030 <puts@plt>
+      a:	48 83 ec 08          	sub    rsp,0x8
+    113f:	00 00 
+	...
+    1141:	ff 25 00 00 00 00    	jmp    QWORD PTR [rip+0x2fbd]        # 3fc0 <x@GLIBC_2.2.5>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (listing_header)
+  (listing_section
+    (word))
+  (listing_symbol
+    (listing_address)
+    (symbol_name))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (register)))))))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (code_reference
+                (listing_address)
+                (symbol_annotation))))))))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (register))
+            (operand
+              (number_literal)))))))
+  (listing_line
+    (listing_address)
+    (machine_code))
+  (listing_skip)
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (operand_prefix
+                (size_hint))
+              (effective_address
+                (binary_expression
+                  (register)
+                  (number_literal)))))))))
+  (comment))
+
+================================================================================
+llvm-objdump and disassembly without bytes
+================================================================================
+
+a.out:	file format mach-o 64-bit x86-64
+
+Disassembly of section __TEXT,__text:
+100000725: e9 59 3c 00 00              	jmp	0x100004383 <stub+0x10>
+1000014b6: ff ff                       	<unknown>
+    1139:	push   rbp
+    113a:	(bad)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (listing_header)
+  (listing_section
+    (word))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (code_reference
+                (listing_address)
+                (symbol_annotation))))))))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)))))
+  (listing_line
+    (listing_address)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (register)))))))
+  (listing_line
+    (listing_address)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word))))))
+
+================================================================================
+a label that looks like a listing address
+================================================================================
+
+add:	dd 4
+f0: db 1
+dec:
+a0:	ret
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (number_literal))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (number_literal))))
+  (source_line
+    (label
+      (word)))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)))))
+
+================================================================================
+Intel sizes, segment overrides and shell prompts
+================================================================================
+
+$ objdump -d -M intel a.out
+mov XMMWORD PTR [rsp], xmm0
+mov rax, QWORD PTR fs:0x28
+movs BYTE PTR es:[rdi], BYTE PTR ds:[rsi]
+data16 cs nop WORD PTR [rax+rax*1+0x0]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (shell_command)
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (operand_prefix
+              (size_hint))
+            (effective_address
+              (register)))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (operand_prefix
+              (size_hint))
+            (segment_offset
+              (register)
+              (number_literal)))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (operand_prefix
+              (size_hint))
+            (segment_offset
+              (register)
+              (effective_address
+                (register))))
+          (operand
+            (operand_prefix
+              (size_hint))
+            (segment_offset
+              (register)
+              (effective_address
+                (register))))))))
+  (source_line
+    (instruction
+      (instruction_prefix)
+      (instruction_prefix)
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (operand_prefix
+              (size_hint))
+            (effective_address
+              (binary_expression
+                (binary_expression
+                  (register)
+                  (binary_expression
+                    (register)
+                    (number_literal)))
+                (number_literal)))))))))
+
+================================================================================
+pasted and preprocessor names
+================================================================================
+
+%xdefine %1_%2_table (%%table - 2*4)
+%define %1m [esp+4]
+%macro %1 1-10 a, b, %2
+%endmacro
+%macro %%h7 0
+%endmacro
+%undef %1%2
+%%_eq %+ n :
+pxor m%[sum], m%[sum]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_def
+    (word)
+    (preproc_arg))
+  (preproc_def
+    (word)
+    (preproc_arg))
+  (preproc_multiline_macro
+    (preproc_expression)
+    (preproc_multiline_macro_arg_spec)
+    (word)
+    (word)
+    (preproc_expression))
+  (preproc_multiline_macro
+    (word)
+    (preproc_multiline_macro_arg_spec))
+  (preproc_undef
+    (word))
+  (source_line
+    (label
+      (preproc_expression)
+      (word)))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (word))
+          (operand
+            (word)))))))
+
+================================================================================
+macro calls with sizes, braces, empty and keyword arguments
+================================================================================
+
+EXTN(main):
+MKGLOBAL(fn,function,)
+call mangle(p %+ _lpf).v4
+movq xmm0, XMM_MMWORD [esi + ecx]
+m {p + 1*4}, xmm0,, tmp
+REPX {vpsubd x{k1}, m9, x}, m0
+m short, byte, dq 1, 4x4, 8tap
+const shuf, db 0, 1
+ZIGZAG , frame
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (call_syntax_expression
+        (word)
+        (call_syntax_arguments
+          (operand
+            (word))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (call_syntax_expression
+          (word)
+          (call_syntax_arguments
+            (operand
+              (word))
+            (operand
+              (word)))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (call_syntax_expression
+              (word)
+              (call_syntax_arguments
+                (binary_expression
+                  (word)
+                  (word)))
+              (word)))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (size_hint)
+            (effective_address
+              (binary_expression
+                (register)
+                (register))))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (grouped_expression
+              (operand
+                (binary_expression
+                  (word)
+                  (binary_expression
+                    (number_literal)
+                    (number_literal))))))
+          (operand
+            (register))
+          (operand
+            (word))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (grouped_expression
+              (actual_instruction)
+              (operand
+                (word)
+                (operand_decorator))
+              (operand
+                (word))
+              (operand
+                (word))))
+          (operand
+            (word))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (word))
+          (operand
+            (size_hint))
+          (operand
+            (pseudo_instruction_dx
+              (number_literal)))
+          (operand
+            (word))
+          (operand
+            (word))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (word))
+          (operand
+            (pseudo_instruction_dx
+              (number_literal)))
+          (operand
+            (number_literal))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (word)))))))
+
+================================================================================
+APX suffixes and functions
+================================================================================
+
+add{nf} al, bl
+ccmpz{dfv=of} rax, rbx
+dw %map(f, 1, 2)
+%if %isdef(A)
+%endif
+%if(a > 2)
+%endif
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operand_decorator)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operand_decorator)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (pseudo_instruction_dx
+        (preproc_expression
+          (preproc_arg)))))
+  (preproc_if
+    (preproc_expression
+      (preproc_arg)))
+  (preproc_if
+    (parenthesized_expression
+      (binary_expression
+        (word)
+        (number_literal)))))
+
+================================================================================
+directives from macro files
+================================================================================
+
+section .text code use32 class=code align=64
+section %1
+segment %1_TEXT public
+[group %1]
+[uppercase]
+[export %1]
+[cpu %1]
+[float %1]
+[default %1]
+[bits %1]
+%require "3.0"
+%exitrep
+%note hello
+%pragma
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assembl_directive_sections
+    (word)
+    (assembl_directive_sections_properties
+      (word)
+      (number_literal)))
+  (assembl_directive_sections
+    (preproc_expression))
+  (assembl_directive_sections
+    (preproc_expression)
+    (assembl_directive_sections_properties))
+  (assembl_directive_primitive_group
+    (preproc_expression))
+  (assembl_directive_primitive_export)
+  (assembl_directive_primitive_export
+    (preproc_expression))
+  (assembl_directive_primitive_cpu
+    (preproc_expression))
+  (assembl_directive_primitive_floathandling
+    (preproc_expression))
+  (assembl_directive_primitive_defaults
+    (preproc_expression))
+  (assembl_directive_primitive_target
+    (preproc_expression))
+  (preproc_require
+    (string_literal))
+  (preproc_exit)
+  (preproc_reporting
+    (string_literal))
+  (preproc_pragma))
+
+================================================================================
+keyword labels, lone prefixes and struc bodies
+================================================================================
+
+default: ret
+do: dq 1
+rep
+global %1:function hidden
+times 2 db 0
+struc s
+%ifdef A
+.a: resp 1
+%endif
+endstruc
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (number_literal))))
+  (source_line
+    (instruction
+      (instruction_prefix)))
+  (assembl_directive_symbols
+    (preproc_expression)
+    (symbol_extension)
+    (symbol_extension))
+  (source_line
+    (instruction
+      (pseudo_instruction_times_prefix
+        (number_literal)
+        (instruction
+          (pseudo_instruction_dx
+            (number_literal))))))
+  (struc_declaration
+    (word)
+    (struc_declaration_body
+      (preproc_if
+        (word)
+        (body
+          (source_line
+            (label
+              (word))
+            (instruction
+              (actual_instruction
+                (word)
+                (operands
+                  (operand
+                    (number_literal)))))))))))
+
+================================================================================
+a lowercase label before a memory instruction, and a symbol named ptr
+================================================================================
+
+error add [ebx], -1
+mov eax, dword ptr
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (effective_address
+              (register)))
+          (operand
+            (unary_expression
+              (number_literal)))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (operand_prefix
+              (size_hint))
+            (word)))))))

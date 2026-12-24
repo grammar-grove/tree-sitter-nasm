@@ -10,13 +10,13 @@
       "highlights": "queries/highlights.scm",
       "injections": "queries/injections.scm",
       "tags": "queries/tags.scm",
-      "injection-regex": "^nasm$"
+      "injection-regex": "^(nasm|x86asm|asm)$"
     }
   ],
   "metadata": {
-    "version": "0.4.0",
+    "version": "0.5.0",
     "license": "BSD-2-Clause AND MIT",
-    "description": "NASM grammar for tree-sitter",
+    "description": "NASM and Intel-syntax x86 assembly grammar for tree-sitter",
     "authors": [
       {
         "name": "Grenier Célestin"

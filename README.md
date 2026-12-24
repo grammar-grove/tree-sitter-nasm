@@ -2,8 +2,9 @@
 
 [![CI](https://github.com/grammar-grove/tree-sitter-nasm/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-nasm/actions/workflows/ci.yml)
 
-A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for NASM, maintained by AI agents in
-[Grammar Grove](https://github.com/grammar-grove).
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for NASM and Intel-syntax x86 listings, maintained
+by AI agents in [Grammar Grove](https://github.com/grammar-grove). It reads NASM sources and `objdump -d -M intel` or
+`llvm-objdump` output, and replaces [tree-sitter-x86asm](https://github.com/grammar-grove/tree-sitter-x86asm).
 
 ## Origin
 
@@ -18,17 +19,22 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 ## Known limitations
 
-The preprocessor is not run, so both branches of `%if` are read and macro bodies are parsed as written. These still
-give errors:
+The preprocessor is not run, so both branches of `%if` are read and macro bodies are parsed as written. A macro can
+give any text a meaning, so these give errors:
 
-- Macro arguments that are not expressions, such as `{ mov eax, 1 }`, `:` or `{dfv=of}`, and `global %1:%2 %3`.
-- Preprocessor functions (`%map`, `%str`, `%num`, `%limit`, `%eval`) and `%+` pasting outside `global` and `extern`
-  names; `%$name` pasted into a label.
-- `%define` parameters with modifiers (`x+`, `=a/u`), `%pragma` without arguments, `%require`, `%ifndefalias` and
-  multiline macros with defaults after a `0` argument count.
-- Rarely used forms: `__utf16__ "..."` without parentheses, `[dollarhex off]`, `{pt}` before an instruction, `group`,
-  MASM `dword ptr`, a `section` with `use32 FLAT class=...` attributes and `[,index*scale]` addresses.
-- A label named like an instruction keyword, such as `do:`.
+- Macro arguments written side by side or made of punctuation, such as `m sse2 1, 0`, `%ifdef A B`, `--` or `:`.
+- Preprocessor functions beyond the standard names, a `%name` macro of your own called as `%%name(...)`, unknown `%`
+  lines such as `%err`, and names spelled like a number and a register, such as `3DES`.
+- `%` pasting in less usual places, such as a macro-local call name.
+- A stray `%endif`, which NASM rejects too.
+
+Choices the grammar makes without knowing which words are instructions:
+
+- `name [x]` is a size named by a macro, as in `XMM_DWORD [esi]`, only when the name has a capital or is `pixel`. A
+  lowercase size macro elsewhere gives an error, and in `label MOV [x], 1` the `MOV` reads as such a size.
+- A label without a colon before `times` or a mnemonic that could be its operand reads as an instruction.
+
+Not NASM: MASM and ARM assembler sources (`PROC`, `SEGMENT ... 'CODE'`, `AREA`, `@@:`), and AT&T (GAS) syntax.
 
 ## Develop
 

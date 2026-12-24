@@ -90,6 +90,8 @@
   (preproc_pragma)
   (preproc_line)
   (preproc_clear)
+  (preproc_require)
+  (preproc_exit)
 ] @keyword.directive
 [
   (pseudo_instruction_dx)
@@ -126,3 +128,13 @@
   (assembl_directive_primitive_warning)
   (assembl_directive_primitive_map)
 ] @keyword
+
+(listing_address) @label
+(machine_code) @comment
+(symbol_name) @label
+(symbol_annotation) @comment
+(listing_header) @comment
+(listing_skip) @comment
+"Disassembly of section " @keyword
+(shell_command) @keyword
+"PTR" @type

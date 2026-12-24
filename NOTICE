@@ -1,3 +1,7 @@
 Parts of test/corpus/ are examples taken from the NASM documentation and source comments
 (https://github.com/netwide-assembler/nasm), Copyright 1996-2025 the NASM Authors, under the
 BSD 2-Clause license in LICENSE-BSD-2-Clause. Everything else is under the MIT license in LICENSE.
+
+Test inputs in test/corpus/listings.txt, test/highlight/listing.asm and test/tags/listing.asm come from
+tree-sitter-x86asm (https://github.com/bearcove/tree-sitter-x86asm and its Grammar Grove fork), which is licensed
+MIT OR Apache-2.0; they are used here under the MIT license in LICENSE.

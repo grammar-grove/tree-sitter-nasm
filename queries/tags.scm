@@ -31,3 +31,7 @@
     (operand
       (word) @name))) @reference.call
   (#match? @reference.call "^[Cc][Aa][Ll][Ll][ \t]"))
+
+; `0000000000001139 <main>:` in `objdump -d` output
+(listing_symbol
+  name: (symbol_name) @name) @definition.label

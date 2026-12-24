@@ -1,0 +1,1212 @@
+================================================================================
+simple instruction
+================================================================================
+
+mov rax, 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal)))))))
+
+================================================================================
+simple instruction preceded by comment
+================================================================================
+
+; a comment
+mov rax, 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal)))))))
+
+================================================================================
+simple instruction with a trailing comment
+================================================================================
+
+mov rax, 2
+; a comment
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal))))))
+  (comment))
+
+================================================================================
+simple instruction with a trailing comment (same line)
+================================================================================
+
+mov rax, 2 ; a comment
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal))))))
+  (comment))
+
+================================================================================
+two trailing comments (same line)
+================================================================================
+
+mov rax, 2 ; a comment
+mov rax, 2 ; a comment
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal))))))
+  (comment)
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal))))))
+  (comment))
+
+================================================================================
+rust mangling
+================================================================================
+
+		
+    14be:       e8 6d fc ff ff          call   1130 <_ZN4core3ptr9const_ptr33_$LT$impl$u20$$BP$const$u20$T$GT$3add17h3943ea7b27872d0aE>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (code_reference
+                (listing_address)
+                (symbol_annotation)))))))))
+
+================================================================================
+movdqa
+================================================================================
+
+movdqa rax, rax
+vmovdqa rax, rax
+push rsi
+endbr32
+endbr64
+ret
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)))))
+
+================================================================================
+movabs
+================================================================================
+
+0000000000000000 <_start>:
+   0:   bf 01 00 00 00          mov    edi,0x1
+   5:   48 be 00 00 00 00 00    movabs rsi,0x0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (listing_symbol
+    (listing_address)
+    (symbol_name))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (register))
+            (operand
+              (number_literal)))))))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (register))
+            (operand
+              (number_literal))))))))
+
+================================================================================
+label on its own line
+================================================================================
+
+_start:
+	mov rax, 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word)))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal)))))))
+
+================================================================================
+label followed by instruction
+================================================================================
+
+_start: mov rax, 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal)))))))
+
+================================================================================
+label followed by instruction followed by comment
+================================================================================
+
+_start: mov rax, 2 ; ahAH!
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal))))))
+  (comment))
+
+================================================================================
+label followed by instruction followed by comment, then another instruction
+================================================================================
+
+_start: mov rax, 2 ; ahAH!
+			  mov rdi, rax
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal))))))
+  (comment)
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register)))))))
+
+================================================================================
+label followed by instruction followed by comment, then another instruction (alt)
+================================================================================
+
+_start: ret ; ahAH!
+			  ret
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word))))
+  (comment)
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)))))
+
+================================================================================
+comment and preprocessor lines after a label
+================================================================================
+
+start:
+; setup
+done:
+%ifdef X
+%endif
+end:
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word)))
+  (comment)
+  (source_line
+    (label
+      (word)))
+  (preproc_if
+    (word))
+  (source_line
+    (label
+      (word))))
+
+================================================================================
+registers
+================================================================================
+
+	mov rax, rsp
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register)))))))
+
+================================================================================
+integer
+================================================================================
+
+	mov rax, 158
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal)))))))
+
+================================================================================
+string
+================================================================================
+
+path:      db     "/etc/hosts", 0 ; null-terminated
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (string_literal)
+        (number_literal))))
+  (comment))
+
+================================================================================
+dumb comments
+================================================================================
+
+; dumb comment
+_start:     mov     rax, 2
+            mov     rdi, path ; trailing comment
+            xor     rsi, rsi
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (word))))))
+  (comment)
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register)))))))
+
+================================================================================
+hard comments
+================================================================================
+
+_start:     mov     rax, 2      ; "open"
+            mov     rdi, path   ; 
+            xor     rsi, rsi    ; O_RDONLY
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal))))))
+  (comment)
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (word))))))
+  (comment)
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (comment))
+
+================================================================================
+preprocessor lines and macro parameters
+================================================================================
+
+%include "io.inc"
+%define SIZE(n) \
+  ((n) * 8)
+%macro save 2
+  mov %1, [%2]
+%%again:
+%endmacro
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_include
+    (string_literal))
+  (preproc_function_def
+    (word)
+    (preproc_function_def_parameters
+      (word))
+    (preproc_arg))
+  (preproc_multiline_macro
+    (word)
+    (preproc_multiline_macro_arg_spec)
+    (body
+      (source_line
+        (instruction
+          (actual_instruction
+            (word)
+            (operands
+              (operand
+                (preproc_expression))
+              (operand
+                (effective_address
+                  (preproc_expression)))))))
+      (source_line
+        (label
+          (preproc_expression))))))
+
+================================================================================
+assembler directives
+================================================================================
+
+[bits 64]
+default rel
+safeseh handler ; SEH
+global start, main:function
+SECTION .text align=16
+segment .data
+default:
+  RET
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assembl_directive_primitive_target)
+  (assembl_directive_defaults)
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (word))))))
+  (comment)
+  (assembl_directive_symbols
+    (word)
+    (word)
+    (symbol_extension)
+    (symbol_extension))
+  (assembl_directive_sections
+    (word)
+    (assembl_directive_sections_properties
+      (number_literal)))
+  (assembl_directive_sections
+    (word))
+  (source_line
+    (label
+      (word)))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)))))
+
+================================================================================
+uppercase mnemonics, registers and prefixes
+================================================================================
+
+REP MOVSB
+MOV RAX, XMM0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (instruction_prefix)
+      (actual_instruction
+        (word))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register)))))))
+
+================================================================================
+section label
+================================================================================
+
+0000000000000000 <_start>:
+   0:   bf 01 00 00 00          mov    edi,0x1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (listing_symbol
+    (listing_address)
+    (symbol_name))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (register))
+            (operand
+              (number_literal))))))))
+
+================================================================================
+section label (leading whitespace)
+================================================================================
+
+0000000000000000 <_start>:
+   0:   bf 01 00 00 00          mov    edi,0x1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (listing_symbol
+    (listing_address)
+    (symbol_name))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (register))
+            (operand
+              (number_literal))))))))
+
+================================================================================
+objdump stuff
+================================================================================
+
+/home/amos/.cargo/bin/cargo:     file format elf64-x86-64
+
+Disassembly of section .text:
+
+00000000001142e0 <main>:
+  1142e0:	55                   	push   rbp
+  1142e5:	53                   	push   rbx
+  1142e6:	48 81 ec e8 00 00 00 	sub    rsp,0xe8
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (listing_header)
+  (listing_section
+    (word))
+  (listing_symbol
+    (listing_address)
+    (symbol_name))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (register)))))))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (register)))))))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (register))
+            (operand
+              (number_literal))))))))
+
+================================================================================
+Low bytes of the index and pointer registers
+================================================================================
+
+mov sil, 1
+mov dil, spl
+mov bpl, al
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register)))))))
+
+================================================================================
+Byte, word and dword parts of the numbered registers
+================================================================================
+
+mov r8b, r15b
+mov r9w, r14w
+mov r10d, r11d
+mov r8, r15
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register)))))))
+
+================================================================================
+Instruction pointer
+================================================================================
+
+mov ax, ip
+mov eax, eip
+mov rax, rip
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (word))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register)))))))
+
+================================================================================
+Vector, mask, x87, control, debug and segment registers
+================================================================================
+
+movdqa xmm15, xmm31
+vmovdqa ymm8, ymm0
+vmovdqu64 zmm31, zmm1
+movq mm0, mm7
+kmovw k1, k7
+fadd st(1)
+mov rax, cr0
+mov rax, dr7
+bndmov bnd0, bnd3
+mov ax, ds
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register)))))))
+
+================================================================================
+Identifiers that begin with a mnemonic, a register or hex digits
+================================================================================
+
+adder:
+    mov al, input
+chunk: ret
+    mov rax, cache
+    mov eax, each
+    mov eax, _b
+    call addresses
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (label
+      (word)))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (word))))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (actual_instruction
+        (word))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (word))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (word))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (word)))))))
+
+================================================================================
+Mnemonics made of hex digits
+================================================================================
+
+dec ecx
+add rax, rbx
+adc ah, 0x1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (register))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (number_literal)))))))
+
+================================================================================
+Negative immediates and single-quoted strings
+================================================================================
+
+mov eax, -1
+msg: db 'hi', 0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (register))
+          (operand
+            (unary_expression
+              (number_literal)))))))
+  (source_line
+    (label
+      (word))
+    (instruction
+      (pseudo_instruction_dx
+        (string_literal)
+        (number_literal)))))
+
+================================================================================
+Branch targets in bare hexadecimal
+================================================================================
+
+  4005:	e8 06 00 00 00       	call   4005f0 <puts@plt>
+  400a:	74 05                	je     40105a <main+0x1a>
+  400c:	eb 05                	jmp    401050 <main+0x1a>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (code_reference
+                (listing_address)
+                (symbol_annotation))))))))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (code_reference
+                (listing_address)
+                (symbol_annotation))))))))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (code_reference
+                (listing_address)
+                (symbol_annotation)))))))))
+
+================================================================================
+Instruction prefixes
+================================================================================
+
+lock add dword ptr [rax], 1
+rep movsb
+  10:	66 2e 0f 1f 	cs nop WORD PTR [rax+rax*1+0x0]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (instruction_prefix)
+      (actual_instruction
+        (word)
+        (operands
+          (operand
+            (operand_prefix
+              (size_hint))
+            (effective_address
+              (register)))
+          (operand
+            (number_literal))))))
+  (source_line
+    (instruction
+      (instruction_prefix)
+      (actual_instruction
+        (word))))
+  (listing_line
+    (listing_address)
+    (machine_code)
+    (source_line
+      (instruction
+        (instruction_prefix)
+        (actual_instruction
+          (word)
+          (operands
+            (operand
+              (operand_prefix
+                (size_hint))
+              (effective_address
+                (binary_expression
+                  (binary_expression
+                    (register)
+                    (binary_expression
+                      (register)
+                      (number_literal)))
+                  (number_literal))))))))))
+
+================================================================================
+Blank lines only
+================================================================================
+
+ret
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        (word)))))
