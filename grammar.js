@@ -119,7 +119,10 @@ module.exports = grammar({
   ],
 
   rules: {
-    source_file: ($) => _source_lines($),
+    // A fragment of a source may close a conditional it did not open. Only the top level reads that, so that a
+    // block's own `%endif` is never taken for it. ~keep
+    source_file: ($) => _source_lines($, alias($._stray_endif, $.preproc_exit)),
+    _stray_endif: (_) => ci("%ENDIF"),
     body: ($) => seq(_source_lines($), /\r?\n/),
 
     //#region struc
@@ -1021,10 +1024,11 @@ module.exports = grammar({
 });
 
 /** to circumvent 'rule maches empty string' while not duplicating code */
-function _source_lines($) {
+function _source_lines($, ...more) {
   return repeatSep(
     optional(
       choice(
+        ...more,
         $.struc_declaration,
         $.struc_instance,
         $.source_line,

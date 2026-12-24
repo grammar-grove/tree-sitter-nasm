@@ -15,6 +15,15 @@
                   "type": "CHOICE",
                   "members": [
                     {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_stray_endif"
+                      },
+                      "named": true,
+                      "value": "preproc_exit"
+                    },
+                    {
                       "type": "SYMBOL",
                       "name": "struc_declaration"
                     },
@@ -61,6 +70,15 @@
                         "type": "CHOICE",
                         "members": [
                           {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_stray_endif"
+                            },
+                            "named": true,
+                            "value": "preproc_exit"
+                          },
+                          {
                             "type": "SYMBOL",
                             "name": "struc_declaration"
                           },
@@ -100,6 +118,10 @@
           "type": "BLANK"
         }
       ]
+    },
+    "_stray_endif": {
+      "type": "PATTERN",
+      "value": "%[eE][nN][dD][iI][fF]"
     },
     "body": {
       "type": "SEQ",

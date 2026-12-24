@@ -351,7 +351,6 @@ comment and preprocessor lines after a label
 start:
 ; setup
 done:
-%ifdef X
 %endif
 end:
 
@@ -365,8 +364,7 @@ end:
   (source_line
     (label
       (word)))
-  (preproc_if
-    (word))
+  (preproc_exit)
   (source_line
     (label
       (word))))

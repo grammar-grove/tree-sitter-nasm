@@ -26,7 +26,6 @@ give any text a meaning, so these give errors:
 - Preprocessor functions beyond the standard names, a `%name` macro of your own called as `%%name(...)`, unknown `%`
   lines such as `%err`, and names spelled like a number and a register, such as `3DES`.
 - `%` pasting in less usual places, such as a macro-local call name.
-- A stray `%endif`, which NASM rejects too.
 
 Choices the grammar makes without knowing which words are instructions:
 
