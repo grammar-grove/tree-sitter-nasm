@@ -127,6 +127,8 @@
   (assembl_directive_primitive_sectalign)
   (assembl_directive_primitive_warning)
   (assembl_directive_primitive_map)
+  (assembl_directive_primitive_safeseh)
+  (assembl_directive_primitive_dollarhex)
 ] @keyword
 
 (listing_address) @label
