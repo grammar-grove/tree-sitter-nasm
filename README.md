@@ -22,7 +22,8 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 The preprocessor is not run, so both branches of `%if` are read and macro bodies are parsed as written. A macro can
 give any text a meaning, so these give errors:
 
-- Macro arguments written side by side or made of punctuation, such as `m sse2 1, 0`, `%ifdef A B`, `--` or `:`.
+- Macro arguments written side by side or made of punctuation, such as `m sse2 1, 0`, `--` or `:`: nothing says
+  where one argument ends.
 - Preprocessor functions beyond the standard names, a `%name` macro of your own called as `%%name(...)`, unknown `%`
   lines such as `%err`, and names spelled like a number and a register, such as `3DES`.
 - `%` pasting in less usual places, such as a macro-local call name.

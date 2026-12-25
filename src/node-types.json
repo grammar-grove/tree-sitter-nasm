@@ -220,7 +220,7 @@
     "named": true,
     "fields": {
       "dependency": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -240,7 +240,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -544,7 +544,7 @@
     "named": true,
     "fields": {
       "dependency": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -564,7 +564,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -573,6 +573,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "assembl_directive_primitive_dollarhex",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "assembl_directive_primitive_export",
@@ -717,6 +722,26 @@
     }
   },
   {
+    "type": "assembl_directive_primitive_safeseh",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "preproc_expression",
+            "named": true
+          },
+          {
+            "type": "word",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "assembl_directive_primitive_sectalign",
     "named": true,
     "fields": {},
@@ -763,6 +788,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "preproc_expression",
+          "named": true
+        },
+        {
+          "type": "word",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -887,6 +926,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "preproc_expression",
+          "named": true
+        },
+        {
+          "type": "word",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -1343,6 +1396,10 @@
           "named": true
         },
         {
+          "type": "assembl_directive_primitive_dollarhex",
+          "named": true
+        },
+        {
           "type": "assembl_directive_primitive_export",
           "named": true
         },
@@ -1360,6 +1417,10 @@
         },
         {
           "type": "assembl_directive_primitive_org",
+          "named": true
+        },
+        {
+          "type": "assembl_directive_primitive_safeseh",
           "named": true
         },
         {
@@ -1990,7 +2051,15 @@
           "named": true
         },
         {
+          "type": "instruction_prefix",
+          "named": true
+        },
+        {
           "type": "operand",
+          "named": true
+        },
+        {
+          "type": "preproc_expression",
           "named": true
         }
       ]
@@ -4102,6 +4171,10 @@
           "named": true
         },
         {
+          "type": "assembl_directive_primitive_dollarhex",
+          "named": true
+        },
+        {
           "type": "assembl_directive_primitive_export",
           "named": true
         },
@@ -4119,6 +4192,10 @@
         },
         {
           "type": "assembl_directive_primitive_org",
+          "named": true
+        },
+        {
+          "type": "assembl_directive_primitive_safeseh",
           "named": true
         },
         {
@@ -4352,6 +4429,72 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "call_syntax_expression",
+          "named": true
+        },
+        {
+          "type": "conditional_expression",
+          "named": true
+        },
+        {
+          "type": "float_literal",
+          "named": true
+        },
+        {
+          "type": "grouped_expression",
+          "named": true
+        },
+        {
+          "type": "line_here_token",
+          "named": true
+        },
+        {
+          "type": "number_literal",
+          "named": true
+        },
+        {
+          "type": "packed_bcd_literal",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "preproc_expression",
+          "named": true
+        },
+        {
+          "type": "register",
+          "named": true
+        },
+        {
+          "type": "section_here_token",
+          "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "word",
+          "named": true
+        }
+      ]
     }
   },
   {

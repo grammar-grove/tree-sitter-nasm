@@ -1,0 +1,305 @@
+==================
+struc with a starting offset
+==================
+struc frame, -40
+  .a resq 1
+endstruc
+---
+
+(source_file
+  (struc_declaration
+    name: (word)
+    (unary_expression
+      argument: (number_literal))
+    body: (struc_declaration_body
+      (label
+        name: (word))
+      (pseudo_instruction_resx
+        (number_literal)))))
+
+==================
+far and near memory branches
+==================
+jmp far dword [bx]
+call far word [bx]
+jmp near qword [rax]
+---
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        instruction: (word)
+        operands: (operands
+          (operand
+            (operand_prefix
+              (size_hint))
+            (effective_address
+              (register)))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        instruction: (word)
+        operands: (operands
+          (operand
+            (operand_prefix
+              (size_hint))
+            (effective_address
+              (register)))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        instruction: (word)
+        operands: (operands
+          (operand
+            (operand_prefix
+              (size_hint))
+            (effective_address
+              (register))))))))
+
+==================
+default with segment overrides
+==================
+default rel, fs:abs, gs:rel
+---
+
+(source_file
+  (assembl_directive_defaults))
+
+==================
+bracketed safeseh and dollarhex
+==================
+[safeseh handler]
+[dollarhex off]
+---
+
+(source_file
+  (assembl_directive_primitive_safeseh
+    name: (word))
+  (assembl_directive_primitive_dollarhex))
+
+==================
+context and parameter pasting in names
+==================
+%%top_%$name:
+.count_%+1:
+jz %%1
+%%1:
+---
+
+(source_file
+  (source_line
+    (label
+      name: (preproc_expression)))
+  (source_line
+    (label
+      name: (word)))
+  (source_line
+    (instruction
+      (actual_instruction
+        instruction: (word)
+        operands: (operands
+          (operand
+            (preproc_expression))))))
+  (source_line
+    (label
+      name: (preproc_expression))))
+
+==================
+reserve directive names as operands
+==================
+add resq, 3
+lea resq, [resq+rax*4]
+---
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        instruction: (word)
+        operands: (operands
+          (operand
+            (word))
+          (operand
+            (number_literal))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        instruction: (word)
+        operands: (operands
+          (operand
+            (word))
+          (operand
+            (effective_address
+              (binary_expression
+                left: (word)
+                right: (binary_expression
+                  left: (register)
+                  right: (number_literal))))))))))
+
+==================
+side by side condition tokens
+==================
+%ifdef FARCODE PASCAL
+%endif
+%ifmacro dummy 1
+%endif
+%iftoken 1 2
+%endif
+%ifidni %1,near
+%endif
+---
+
+(source_file
+  (preproc_if
+    condition: (word)
+    condition: (word))
+  (preproc_if
+    condition: (word)
+    condition: (number_literal))
+  (preproc_if
+    condition: (number_literal)
+    condition: (number_literal))
+  (preproc_if
+    condition: (preproc_expression)
+    condition: (operand
+      (operand_prefix))))
+
+==================
+brace arguments and default flags
+==================
+ccmpl {dfv=of,cf} rdx, r30
+m { {vex} VADDPS xmm1, xmm2 }
+---
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        instruction: (word)
+        (operand_decorator)
+        operands: (operands
+          (operand
+            (register))
+          (operand
+            (word))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        instruction: (word)
+        operands: (operands
+          (operand
+            (grouped_expression
+              (instruction_prefix)
+              (actual_instruction)
+              (operand
+                (register))
+              (operand
+                (register)))))))))
+
+==================
+section names with parameters and Mach-O sections
+==================
+section .text.%1
+section __LD,__compact_unwind align=8
+section .text %+ n progbits
+---
+
+(source_file
+  (assembl_directive_sections
+    name: (word))
+  (assembl_directive_sections
+    name: (word)
+    properties: (assembl_directive_sections_properties
+      (number_literal)))
+  (assembl_directive_sections
+    name: (word)
+    (word)
+    properties: (assembl_directive_sections_properties)))
+
+==================
+dollar escapes and digit separators
+==================
+global $foo, $$bar
+dd $1010_0101
+---
+
+(source_file
+  (assembl_directive_symbols
+    name: (word)
+    name: (word))
+  (source_line
+    (instruction
+      (pseudo_instruction_dx
+        (number_literal)))))
+
+==================
+UTF encodings, CPU lists and limits
+==================
+dw __utf16__ "a", __utf16__("b")
+cpu evex,novex
+dq %limit()
+---
+
+(source_file
+  (source_line
+    (instruction
+      (pseudo_instruction_dx
+        (unary_expression
+          argument: (string_literal))
+        (call_syntax_expression
+          base: (word)
+          arguments: (call_syntax_arguments
+            (string_literal))))))
+  (assembl_directive_cpu
+    dependency: (cpu_instruction_set)
+    dependency: (cpu_instruction_set))
+  (source_line
+    (instruction
+      (pseudo_instruction_dx
+        (preproc_expression)))))
+
+==================
+size hints in addresses and MIB operands
+==================
+mov rax, [a32 qword foo]
+bndstx [,rcx*1], bnd2
+---
+
+(source_file
+  (source_line
+    (instruction
+      (actual_instruction
+        instruction: (word)
+        operands: (operands
+          (operand
+            (register))
+          (operand
+            (effective_address
+              (word)))))))
+  (source_line
+    (instruction
+      (actual_instruction
+        instruction: (word)
+        operands: (operands
+          (operand
+            (effective_address
+              (binary_expression
+                left: (register)
+                right: (number_literal))))
+          (operand
+            (register)))))))
+
+==================
+evaluated macro parameters with flags
+==================
+%define f(=a/u,=b/x) (a + b)
+---
+
+(source_file
+  (preproc_function_def
+    name: (word)
+    parameters: (preproc_function_def_parameters
+      (word)
+      (word))
+    value: (preproc_arg)))

@@ -13,11 +13,24 @@ const DIRECTIVES = {
       ci("USE16"),
       ci("USE32"),
     ),
-  defaults: ($) => seq(ci("DEFAULT"), choice(...["REL", "ABS", "BND", "NOBND"].map(ci), $.preproc_expression)),
+  // `default rel, fs:abs, gs:rel`
+  defaults: ($) =>
+    seq(
+      ci("DEFAULT"),
+      repeatSep1(
+        seq(
+          optional(seq(choice(ci("FS"), ci("GS")), ":")),
+          choice(...["REL", "ABS", "BND", "NOBND"].map(ci), $.preproc_expression),
+        ),
+        ",",
+      ),
+    ),
   sections: ($) =>
     seq(
       choice(...["SECTION", "SEGMENT"].map(ci)),
       field("name", choice(alias($._section_name, $.word), $.preproc_expression, $.string_literal)),
+      // `section .text %+ suffix`
+      optional(seq("%+", choice($.word, $.preproc_expression))),
       optional(field("properties", $.assembl_directive_sections_properties)),
     ),
   absolute: ($) =>
@@ -52,7 +65,11 @@ const DIRECTIVES = {
   cpu: ($) =>
     seq(
       ci("CPU"),
-      field("dependency", choice(alias(/[-0-9A-Z_a-z]+/, $.cpu_instruction_set), $.preproc_expression)), // '8086', '186', '286', '386', '486', '586', 'PENTIUM', '686', 'PPRO', 'P2', 'P3', 'KATMAI', 'P4', 'WILLAMETTE', 'PRESCOTT', 'X64', 'IA64' [... 16 more]
+      // '8086', '186', '286', '386', '486', '586', 'PENTIUM', '686', 'PPRO', 'P2', 'P3', 'KATMAI', 'P4', 'WILLAMETTE', 'PRESCOTT', 'X64', 'IA64' [... 16 more]
+      repeatSep1(
+        field("dependency", choice(alias(/[-0-9A-Z_a-z]+/, $.cpu_instruction_set), $.preproc_expression)),
+        ",",
+      ),
     ),
   floathandling: ($) =>
     seq(
@@ -65,7 +82,9 @@ const DIRECTIVES = {
       $._expression, // critical_expression
     ),
   sectalign: ($) => seq(ci("SECTALIGN"), choice(ci("ON"), ci("OFF"), /[0-9]+/, $.preproc_expression)),
-  // `[WARNING]` and `[MAP]` have no user form.
+  // `[WARNING]`, `[MAP]`, `[SAFESEH]` and `[DOLLARHEX]` have no user form.
+  safeseh: ($) => seq(ci("SAFESEH"), field("name", choice($.word, $.preproc_expression))),
+  dollarhex: (_) => seq(ci("DOLLARHEX"), choice(ci("ON"), ci("OFF"))),
   warning: (_) =>
     seq(
       ci("WARNING"),
@@ -83,7 +102,9 @@ const DIRECTIVES = {
     ),
 };
 
-const USER_DIRECTIVES = Object.keys(DIRECTIVES).filter((name) => name !== "warning" && name !== "map");
+const PRIMITIVE_ONLY = ["warning", "map", "safeseh", "dollarhex"];
+const USER_DIRECTIVES = Object.keys(DIRECTIVES).filter((name) => !PRIMITIVE_ONLY.includes(name));
+const RESERVE = ["RESB", "RESW", "RESD", "RESQ", "REST", "RESO", "RESY", "RESZ"];
 
 const DATA = ["DB", "DW", "DD", "DQ", "DT", "DO", "DY", "DZ"];
 // Words the grammar reserves elsewhere that sources also use as labels.
@@ -143,7 +164,15 @@ module.exports = grammar({
         /\r?\n/,
       ),
     struc_declaration: ($) =>
-      seq(ci("STRUC"), field("name", $.word), /\r?\n/, field("body", $.struc_declaration_body), ci("ENDSTRUC")),
+      seq(
+        ci("STRUC"),
+        field("name", $.word),
+        // the offset of the first field, `struc frame, -40`
+        optional(seq(",", $._expression)),
+        /\r?\n/,
+        field("body", $.struc_declaration_body),
+        ci("ENDSTRUC"),
+      ),
 
     struc_instance_body: ($) =>
       seq(
@@ -231,7 +260,7 @@ module.exports = grammar({
     // A `%define` name may be context-local (`%$name`) or macro-local (`%%name`).
     _macro_name: ($) =>
       choice($.word, alias($._local_name, $.word), alias($._pasted_parameter, $.word), $.preproc_expression),
-    _local_name: ($) => /%(\$+|%)?[A-Za-z._?]([A-Za-z0-9_$#@~.?]|%[0-9]+)*/,
+    _local_name: ($) => /%(\$+|%)?[A-Za-z._?]([A-Za-z0-9_$#@~.?]|%[0-9]+|%\$+[A-Za-z_.?])*/,
 
     preproc_def: ($) =>
       seq(
@@ -265,7 +294,14 @@ module.exports = grammar({
     preproc_function_def_parameters: ($) =>
       seq(
         token.immediate("("),
-        repeatSep(choice(seq(optional(/[=&+!\/]+/), $.word, optional(token.immediate("+"))), /[=&+!\/]+/), ","),
+        repeatSep(
+          choice(
+            // `=a/u`, an evaluated parameter with flags
+            seq(optional(/[=&+!\/]+/), $.word, optional(token.immediate("+")), optional(token.immediate(/\/[a-z]+/))),
+            /[=&+!\/]+/,
+          ),
+          ",",
+        ),
         optional(","),
         ")",
       ),
@@ -278,7 +314,7 @@ module.exports = grammar({
       ),
     preproc_undef: ($) => seq(choice(...["%UNDEF", "%UNDEFALIAS"].map(ci)), field("name", $._macro_name)),
     preproc_alias: ($) =>
-      seq(choice(...["%ALIASES", "%IFDEFALIAS"].map(ci)), field("name", $.word), field("value", $.word)),
+      prec(1, seq(choice(...["%ALIASES", "%IFDEFALIAS"].map(ci)), field("name", $.word), field("value", $.word))),
     preproc_multiline_macro_arg_spec: ($) => /[0-9]+(-(\*|[0-9]+))?\+?([ \t]*\.[nN][oO][lL][iI][sS][tT])?/,
     preproc_multiline_macro: ($) =>
       seq(
@@ -291,7 +327,7 @@ module.exports = grammar({
         choice(ci("%ENDMACRO"), ci("%ENDM")),
       ),
     // `%ifidni %1, word cs`
-    _sized_condition: ($) => seq($.operand_prefix, choice($.register, $._expression)),
+    _sized_condition: ($) => prec.right(seq($.operand_prefix, optional(choice($.register, $._expression)))),
     _macro_default: ($) => choice($._expression, $.effective_address),
     preproc_multiline_unmacro: ($) =>
       seq(
@@ -428,7 +464,8 @@ module.exports = grammar({
     _pasted_name: ($) => prec.right(seq(field("left", $.word), field("operator", "%+"), field("right", $._expression))),
 
     // ELF section names such as `.note.GNU-stack` contain hyphens, which `word` excludes.
-    _section_name: ($) => token(prec(-5, /\$?[A-Za-z._?][A-Za-z0-9_$#@~.?-]*/)),
+    // `.text.%1`, and the Mach-O `__SEGMENT,__section`
+    _section_name: ($) => token(prec(-5, /\$*[A-Za-z._?]([A-Za-z0-9_$#@~.?-]|%[0-9]+)*(,__[A-Za-z0-9_]+)?/)),
 
     assembl_directive_sections_properties: ($) =>
       repeat1(seq(/[A-Za-z][A-Za-z0-9_]*/, optional(seq("=", $._expression)))), // 'PROGBITS', 'NOBITS', 'ALIGN='critical_expression, 'START='critical_expression, 'VSTART='critical_expression, 'FOLLOWS='word, 'VFOLLOWS='word
@@ -460,7 +497,7 @@ module.exports = grammar({
         "name",
         choice(
           $.word,
-          seq("%%", token.immediate(/[A-Za-z._?][A-Za-z0-9_$#@~.?]*/)),
+          seq("%%", token.immediate(/([0-9]+|[A-Za-z._?]([A-Za-z0-9_$#@~.?]|%\$+[A-Za-z_.?])*)/)),
           // A name pasted onto a macro parameter, as in `%1_loop`. ~keep
           alias($._pasted_parameter, $.word),
         ),
@@ -526,8 +563,8 @@ module.exports = grammar({
           1,
           seq(
             field("instruction", $.word),
-            // APX suffixes, as in `add{nf}` and `ccmpz{dfv=of}`.
-            repeat(alias($._instruction_decorator, $.operand_decorator)),
+            // APX suffixes, as in `add{nf}` and `ccmpz{dfv=of}`; the default flags may stand apart
+            repeat(alias(choice($._instruction_decorator, $._flags_decorator), $.operand_decorator)),
             optional(field("operands", $.operands)),
           ),
         ),
@@ -560,7 +597,7 @@ module.exports = grammar({
       seq(choice(...DATA.map(ci)), repeatSep1($.__pseudo_instruction_dx_value, ","), optional(",")),
     pseudo_instruction_resx: ($) =>
       seq(
-        choice(...["RESB", "RESW", "RESD", "RESQ", "REST", "RESO", "RESY", "RESZ"].map(ci)),
+        choice(...RESERVE.map(ci)),
         $._expression, // critical_expression
       ),
     pseudo_instruction_incbin_command: ($) =>
@@ -635,6 +672,8 @@ module.exports = grammar({
           // Words of the assembler handed to a macro, as in `m dq 1`, `m short` and `m times 4 db 0`. ~keep
           // Ranked last, so that `msg db 1` stays a label and its data. ~keep
           alias(choice(...DATA.map(ci)), $.word),
+          // a name spelled like a reserving directive, as in `add resq, 8`
+          prec.dynamic(-3, alias(choice(...RESERVE.map(ci)), $.word)),
           prec.dynamic(-3, alias($._data_argument, $.pseudo_instruction_dx)),
           prec.dynamic(-3, alias($._times_argument, $.pseudo_instruction_times_prefix)),
           $.size_hint,
@@ -644,6 +683,8 @@ module.exports = grammar({
         ),
         repeat($.operand_decorator),
       ),
+
+    _flags_decorator: (_) => token(prec(1, /\{[dD][fF][vV]=[^}\n]*\}/)),
 
     _data_argument: ($) => seq(choice(...DATA.map(ci)), $._expression),
     // `times 4 db 1` handed to a macro. It takes one value: a comma after it separates the macro's arguments. ~keep
@@ -664,8 +705,8 @@ module.exports = grammar({
             // `PTR` is how disassemblers and MASM write a size. ~keep
             seq($.size_hint, optional(alias($._ptr, "PTR")), optional(choice(ci("NEAR"), ci("FAR"), ci("SHORT")))),
             ci("SHORT"),
-            ci("NEAR"),
-            ci("FAR"),
+            // `jmp far dword [bx]`
+            seq(choice(ci("NEAR"), ci("FAR")), optional($.size_hint)),
           ),
         ),
         ci("STRICT"),
@@ -756,13 +797,19 @@ module.exports = grammar({
         "[",
         // YYY: somehow, both optionals could even be moved to expression
         //      this (e.g./maybe) would enable weird macro to be still parsed
-        field("hint", repeat(choice(...[...SIZES, "NOSPLIT", "REL", "ABS"].map(ci)))),
+        field("hint", repeat(choice(...[...SIZES, "NOSPLIT", "REL", "ABS", "A16", "A32", "A64"].map(ci)))),
         field("segment", optional(seq(choice(...["CS", "DS", "SS", "ES", "FS", "GS"].map(ci)), ":"))),
-        $._expression,
-        // A macro that completes an address, as in `[table GLOBAL]`. ~keep
-        optional(alias($.word, $.address_suffix)),
-        // YYY: could do with better mib expression handling
-        optional(seq(",", $._expression)),
+        choice(
+          seq(
+            $._expression,
+            // A macro that completes an address, as in `[table GLOBAL]`. ~keep
+            optional(alias($.word, $.address_suffix)),
+            // YYY: could do with better mib expression handling
+            optional(seq(",", $._expression)),
+          ),
+          // an MIB operand without a base, `[,rcx*1]`
+          seq(",", $._expression),
+        ),
         "]",
       ),
 
@@ -819,7 +866,7 @@ module.exports = grammar({
         // no prefix decimal
         /[0-9][0-9_]*/,
         // $-prefix hexadecimal
-        /\$[0-9][0-9A-Fa-f]*/,
+        /\$[0-9][0-9A-Fa-f_]*/,
         ..._make_num("HXhx", "0123456789ABCDEFabcdef"),
         ..._make_num("DTdt", "0123456789"),
         ..._make_num("OQoq", "01234567"),
@@ -956,8 +1003,12 @@ module.exports = grammar({
         ),
       ); // [] is reduce's `initialValue`
     },
-    unary_expression: ($) =>
-      prec.left(3, seq(field("operator", choice("-", "+", "~", "!", ci("SEG"))), field("argument", $._expression))),
+    unary_expression: ($) => {
+      // `__utf16__ "text"`, also spelled `__?utf16le?__`
+      const encoding = /__\??[uU][tT][fF](16|32)([lLbB][eE])?\??__[ \t]/;
+      const operator = choice("-", "+", "~", "!", ci("SEG"), encoding);
+      return prec.left(3, seq(field("operator", operator), field("argument", $._expression)));
+    },
     call_syntax_arguments: ($) => seq("(", optional($._expression), repeat(seq(",", optional($._expression))), ")"),
     call_syntax_expression: ($) =>
       prec.right(
@@ -977,7 +1028,18 @@ module.exports = grammar({
     parenthesized_expression: ($) => seq("(", $._expression, ")"),
     // Braces make one macro argument of a list or of an instruction. ~keep
     grouped_expression: ($) => seq("{", $._brace_item, repeat(seq(",", optional($._brace_item))), "}"),
-    _brace_item: ($) => choice($.operand, prec.dynamic(-1, seq(alias($.word, $.actual_instruction), $.operand))),
+    _brace_item: ($) =>
+      choice(
+        $.operand,
+        prec.dynamic(
+          -1,
+          seq(
+            repeat($.instruction_prefix),
+            choice(alias($.word, $.actual_instruction), $.preproc_expression),
+            $.operand,
+          ),
+        ),
+      ),
     // A name pasted onto a macro parameter, as in `%1_loop`. ~keep
     _pasted_parameter: (_) => /%[0-9]+([A-Za-z_$#@~.?]|%[0-9]+)([A-Za-z0-9_$#@~.?]|%[0-9]+)*/,
 
@@ -989,10 +1051,11 @@ module.exports = grammar({
         // "macro indirection"
         seq("%[", $._expression, "]"),
         // macro local and context local
-        /%(\$|\$\$|%)[A-Za-z._?]([A-Za-z0-9_$#@~.?]|%[0-9]+)*/,
+        /%(\$|\$\$|%)[A-Za-z._?]([A-Za-z0-9_$#@~.?]|%[0-9]+|%\$+[A-Za-z_.?])*/,
+        /%%[0-9]+/,
         // preprocessor functions such as `%str(x)` and `%map(f, a, b)`; their arguments are text ~keep
         seq(
-          /%([aA][bB][sS]|[cC][hH][rR]|[cC][oO][nN][dD]|[cC][oO][uU][nN][tT]|[eE][vV][aA][lL]|[fF][iI][nN][dD][iI]?|[hH][eE][xX]|[iI][sS][A-Za-z]+|[mM][aA][pP]|[nN][uU][mM]|[oO][rR][dD]|[sS][eE][lL]|[sS][tT][rR]([cC][aA][tT]|[lL][eE][nN])?|[sS][uU][bB][sS][tT][rR]|[tT][oO][kK]|[bB]2[hH][sS]|[hH][sS]2[bB]|[dD][eE][pP][eE][nN][dD]|[pP][aA][tT][hH][sS][eE][aA][rR][cC][hH]|[rR][eE][aA][lL][pP][aA][tT][hH])\(/,
+          /%([aA][bB][sS]|[cC][hH][rR]|[cC][oO][nN][dD]|[cC][oO][uU][nN][tT]|[eE][vV][aA][lL]|[fF][iI][nN][dD][iI]?|[hH][eE][xX]|[iI][sS][A-Za-z]+|[mM][aA][pP]|[nN][uU][mM]|[oO][rR][dD]|[sS][eE][lL]|[sS][tT][rR]([cC][aA][tT]|[lL][eE][nN])?|[sS][uU][bB][sS][tT][rR]|[tT][oO][kK]|[bB]2[hH][sS]|[hH][sS]2[bB]|[dD][eE][pP][eE][nN][dD]|[lL][iI][mM][iI][tT]|[pP][aA][tT][hH][sS][eE][aA][rR][cC][hH]|[rR][eE][aA][lL][pP][aA][tT][hH])\(/,
           optional(alias(token.immediate(/([^()\n]|\(([^()\n]|\([^()\n]*\))*\))+/), $.preproc_arg)),
           ")",
         ),
@@ -1018,7 +1081,7 @@ module.exports = grammar({
     // note: `@bidoof` sould not be valid as per the doc (same with `$@bidoof`)
     // A macro parameter may be pasted into a name, as in `_%1_done`. ~keep
     word: ($) =>
-      prec(-5, /(\$?[A-Za-z._?]|\$@)([A-Za-z0-9_$#@~.?]|%[0-9]+|%\$+[A-Za-z_.?]|%\[([^\[\]\n]|\[[^\]\n]*\])*\])*/),
+      prec(-5, /(\$*[A-Za-z._?]|\$@)([A-Za-z0-9_$#@~.?]|%[-+]?[0-9]+|%\$+[A-Za-z_.?]|%\[([^\[\]\n]|\[[^\]\n]*\])*\])*/),
 
     // Kept last: a suffixed number such as `10h` is the same length, and the earlier rule wins. ~keep
     _digit_name: (_) => /[1-9][0-9]*[A-Za-z_][A-Za-z0-9_]*/,
@@ -1049,7 +1112,9 @@ function _condition($) {
     "condition",
     choice($._expression, alias($._digit_name, $.word), alias($._sized_condition, $.operand)),
   );
-  return seq(condition, repeat(seq(",", condition)));
+  // also token lists side by side, as in `%ifdef A B` and `%ifmacro name 1`
+  const next = choice(seq(",", condition), field("condition", choice($.word, $.number_literal)));
+  return seq(condition, repeat(next));
 }
 
 function repeatSep1(rule, sep) {
