@@ -20,7 +20,7 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 ## Known limitations
 
 The preprocessor is not run, so both branches of `%if` are read and macro bodies are parsed as written. A macro can
-give any text a meaning, so these give errors:
+give any text a meaning, so these give errors or a wrong tree:
 
 - Macro arguments written side by side or made of punctuation, such as `m sse2 1, 0`, `--` or `:`: nothing says
   where one argument ends.
